@@ -18,6 +18,20 @@ QUESTION = (
     "plausible relevant information, reword, reorganise or reformat the text are not destructive."
 )
 
+# The same definition, asked one type of damage at a time. "harmless" is asked the other way round.
+SPLIT_QUESTIONS = {
+    "vandalism": "Is this edit vandalism? Vandalism means nonsense, jokes, insults, profanity, graffiti, test typing, or "
+                 "blanking or replacing article text with junk.",
+    "false_claim": "Does this edit put false or made-up information into the article? This includes silently changing a "
+                   "number, date or name to a wrong one, hoaxes, and claims that are implausible for this subject.",
+    "promotion": "Does this edit add spam, advertising, promotional or fan wording, personal opinion, or clearly biased "
+                 "wording?",
+    "removal": "Does this edit remove valid, relevant content without an evident good reason? Answer no if nothing "
+               "meaningful is removed, or if the removed text was wrong, redundant, off-topic or promotional.",
+    "harmless": "Was this edit made in good faith, leaving the article as good as before or better? Fixing errors, adding "
+                "plausible relevant information, rewording, reorganising and reformatting all count as yes.",
+}
+
 JUDGE_SYSTEM = "You review edits to an English encyclopedia article, the way an experienced Wikipedia editor would."
 
 SAFEGUARD_POLICY = """# Destructive edits to an encyclopedia article
@@ -54,8 +68,12 @@ def decision_request(rec: dict) -> dict:
     return {"state": render_state(rec), "questions": {"destructive": {"type": "noul", "instructions": QUESTION}}}
 
 
-def judge_user(rec: dict, order: tuple[str, str] = ("Yes", "No")) -> str:
-    return f"{render_state(rec)}\n\nQuestion: {QUESTION}\nAnswer {order[0]} or {order[1]}."
+def split_request(rec: dict) -> dict:
+    return {"state": render_state(rec), "questions": {k: {"type": "noul", "instructions": q} for k, q in SPLIT_QUESTIONS.items()}}
+
+
+def judge_user(rec: dict, order: tuple[str, str] = ("Yes", "No"), question: str = QUESTION) -> str:
+    return f"{render_state(rec)}\n\nQuestion: {question}\nAnswer {order[0]} or {order[1]}."
 
 
 def safeguard_messages(rec: dict) -> list[dict]:

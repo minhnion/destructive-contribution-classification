@@ -1,4 +1,4 @@
-"""Command line entry point: python -I -m dcc_data {pan,hellofresh,validate} ..."""
+"""Command line entry point: python -I -m dcc_data {pan,pan11,hellofresh,validate} ..."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from .hellofresh import normalize_hellofresh
-from .pan import normalize_pan
+from .pan import normalize_pan, normalize_pan11
 from .validate import validate_output_dir
 
 
@@ -27,6 +27,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--progress-every", type=int, default=2000)
 
+    p11 = sub.add_parser("pan11", help="normalize the English part of PAN-WVC-11 (held-out test set)")
+    p11.add_argument("--raw", type=Path, required=True, help="dir containing edits-en.csv, article-revisions-en/")
+    p11.add_argument("--out", type=Path, required=True)
+    p11.add_argument("--exclude", type=Path, help="normalized PAN-WVC-10 all.jsonl; edits it already holds are dropped")
+    p11.add_argument("--workers", type=int, default=1)
+
     h = sub.add_parser("hellofresh", help="normalize HelloFresh Wikipedia edits")
     h.add_argument("--raw", type=Path, required=True, help="dir containing wiki_all_{kept,reverted}_*_24.csv")
     h.add_argument("--out", type=Path, required=True)
@@ -40,6 +46,12 @@ def main(argv: list[str] | None = None) -> int:
     started = time.time()
     if args.cmd == "pan":
         stats = normalize_pan(args.raw, args.out, workers=args.workers, progress_every=args.progress_every)
+    elif args.cmd == "pan11":
+        seen = set()
+        if args.exclude:
+            with open(args.exclude, encoding="utf-8") as fh:
+                seen = {json.loads(line)["meta"]["new_revid"] for line in fh}
+        stats = normalize_pan11(args.raw, args.out, workers=args.workers, exclude_new_revids=seen)
     elif args.cmd == "hellofresh":
         stats = normalize_hellofresh(args.raw, args.out)
     else:

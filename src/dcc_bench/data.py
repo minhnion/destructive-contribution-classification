@@ -13,6 +13,9 @@ MODELS = ROOT / "models"
 RESULTS = ROOT / "results"
 DATASETS = ("pan-wvc-10", "hellofresh-wiki")
 SPLITS = ("dev", "test")
+# Test-only datasets: thresholds and score combinations come from another dataset's dev split.
+DEV_FROM = {"pan-wvc-11-en": "pan-wvc-10", "wiki-2026-12": "pan-wvc-10"}
+FIXED_SUBSET = {"pan-wvc-11-en": 4000}  # of 8,252 test edits, to bound GPU time
 
 
 def is_text_track(rec: dict) -> bool:
@@ -21,11 +24,13 @@ def is_text_track(rec: dict) -> bool:
     return "empty_change" not in (rec.get("quality_flags") or [])
 
 
-def load_split(dataset: str, split: str, data_dir: Path | None = None, text_track: bool = True) -> list[dict]:
+def load_split(dataset: str, split: str, data_dir: Path | None = None, text_track: bool = True, full: bool = False) -> list[dict]:
+    """The evaluation records of one split. Test splits listed in FIXED_SUBSET are cut to a fixed subset unless `full`."""
     path = Path(data_dir or DATA) / dataset / f"{split}.jsonl"
     with open(path, encoding="utf-8") as fh:
         rows = [json.loads(line) for line in fh]
-    return [r for r in rows if is_text_track(r)] if text_track else rows
+    rows = [r for r in rows if is_text_track(r)] if text_track else rows
+    return rows if full or split != "test" else subsample(rows, FIXED_SUBSET.get(dataset))
 
 
 def subsample(records: list[dict], limit: int | None) -> list[dict]:

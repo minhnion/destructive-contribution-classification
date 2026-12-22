@@ -5,8 +5,8 @@ from __future__ import annotations
 from .base import AsyncMethod, Ctx, Method
 from .baselines import AllPositive, DeletedShare, HasDeletion
 from .local import DebertaContradiction, DebertaZeroShot, Laya, Nemotron, ToxicBert
-from .served import (AnyJevL0, OpenJev, QwenJudge, QwenThink, SafeguardDirect, SafeguardReason, TDecision9B,
-                     TDecision27B)
+from .served import (AnyJevL0, OpenJev, QwenJudge, QwenSplit, QwenThink, SafeguardDirect, SafeguardReason,
+                     TDecision9B, TDecision9BSplit, TDecision27B)
 
 METHODS: dict[str, type[Method]] = {m.name: m for m in (
     AllPositive, HasDeletion, DeletedShare,
@@ -15,6 +15,7 @@ METHODS: dict[str, type[Method]] = {m.name: m for m in (
     SafeguardDirect, SafeguardReason,
     TDecision9B, TDecision27B, OpenJev,
     QwenJudge, AnyJevL0, QwenThink,
+    QwenSplit, TDecision9BSplit,
 )}
 
 

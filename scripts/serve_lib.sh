@@ -15,7 +15,7 @@ args_for() {
     t-decision-1-27b)
       echo "${common[@]} --dtype bfloat16 --max-model-len 16384 --max-num-batched-tokens 16384 --max-num-seqs 64 --limit-mm-per-prompt {\"image\":0} --no-enable-prefix-caching --no-enable-chunked-prefill --enforce-eager --logprobs-mode raw_logprobs" ;;
     t-decision-1-9b)
-      echo "${common[@]} --dtype bfloat16 --max-model-len 32768 --max-num-batched-tokens 49152 --no-enable-prefix-caching --no-enable-chunked-prefill --enforce-eager --logprobs-mode raw_logprobs" ;;
+      echo "${common[@]} --dtype bfloat16 --max-model-len ${MAX_LEN:-32768} --max-num-batched-tokens ${BATCH_TOKENS:-49152} --max-num-seqs ${MAX_SEQS:-256} --no-enable-prefix-caching --no-enable-chunked-prefill --enforce-eager --logprobs-mode raw_logprobs" ;;
     openjev-fp8)
       echo "--host 127.0.0.1 --port $PORT --served-model-name qwen --gpu-memory-utilization $util --enable-prefix-caching --max-model-len 16384 --limit-mm-per-prompt {\"image\":1} --max-num-seqs 16 --max-logprobs 64 --gdn-prefill-backend triton --quantization fp8" ;;
     *) echo "unknown model $1" >&2; return 1 ;;

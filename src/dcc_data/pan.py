@@ -6,6 +6,8 @@ each hunk becomes one plain-text change pair, the raw wikitext hunks are kept in
 meta.changes_markup. Label: vandalism -> 1, regular -> 0 (crowd majority, 91 edits
 adjudicated manually by the corpus authors). Split: 80/10/10 grouped by article id.
 Editor names / IPs and edit comments are not carried over.
+
+The English part of PAN-WVC-11 (same authors, same labelling) is read by normalize_pan11 as a held-out test set.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ import sys
 import time
 from multiprocessing import Pool
 from pathlib import Path
-from typing import Any, TextIO
+from typing import Any, Iterable, TextIO
 
 from .diffing import Hunk, line_hunks
 from .io import write_outputs
@@ -26,6 +28,7 @@ from .wikitext import heading_before, to_plain
 
 SOURCE = "pan-wvc-10"
 SPLIT_SALT = "pan-wvc-10-v1"
+SOURCE_11 = "pan-wvc-11-en"
 CONTEXT_WINDOW = 5
 
 
@@ -57,8 +60,8 @@ def _context(old_lines: list[str], first: Hunk, last: Hunk) -> str:
     return "\n".join(p for p in parts if p)
 
 
-def _process(task: tuple[dict[str, str], dict[str, str], str, str]) -> dict[str, Any]:
-    edit, gold, old_path, new_path = task
+def _process(task: tuple[dict[str, str], dict[str, str], str, str, str]) -> dict[str, Any]:
+    edit, gold, old_path, new_path, source = task
     old_lines, new_lines = _read_lines(old_path), _read_lines(new_path)
     hunks = line_hunks(old_lines, new_lines)
     plain = [(to_plain("\n".join(h.old)), to_plain("\n".join(h.new))) for h in hunks]
@@ -74,7 +77,7 @@ def _process(task: tuple[dict[str, str], dict[str, str], str, str]) -> dict[str,
         flags.append("low_agreement")
     article_id = int(edit["articleid"])
     return build_record(
-        source=SOURCE,
+        source=source,
         edit_id=edit["editid"],
         title=edit["articletitle"],
         section=_section(old_lines, hunks[0]) if hunks else None,
@@ -85,7 +88,8 @@ def _process(task: tuple[dict[str, str], dict[str, str], str, str]) -> dict[str,
         label_source="human_majority",
         label_confidence=round(agree / total, 4),
         timestamp=edit["edittime"],
-        split=assign_split(str(article_id), salt=SPLIT_SALT),
+        # WVC-11 is a held-out test set only; thresholds and combinations are fitted on WVC-10
+        split="test" if source == SOURCE_11 else assign_split(str(article_id), salt=SPLIT_SALT),
         meta={
             "editid": int(edit["editid"]),
             "article_id": article_id,
@@ -102,9 +106,8 @@ def _process(task: tuple[dict[str, str], dict[str, str], str, str]) -> dict[str,
     )
 
 
-def _revision_index(root: Path) -> dict[str, str]:
+def _revision_index(base: Path) -> dict[str, str]:
     index = {}
-    base = root / "article-revisions"
     for part in os.listdir(base):
         for name in os.listdir(base / part):
             if name.endswith(".txt"):
@@ -117,23 +120,7 @@ def _read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
-def load_pan(root: Path, workers: int = 1, progress_every: int = 2000, log: TextIO | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    log = log or sys.stderr
-    root = Path(root)
-    edits = _read_csv(root / "edits.csv")
-    gold = {g["editid"]: g for g in _read_csv(root / "gold-annotations.csv")}
-    revisions = _revision_index(root)
-
-    tasks, dropped = [], []
-    for e in edits:
-        base = {"editid": int(e["editid"]), "title": e["articletitle"]}
-        if e["editid"] not in gold:
-            dropped.append({**base, "reason": "missing_label"})
-        elif e["oldrevisionid"] not in revisions or e["newrevisionid"] not in revisions:
-            dropped.append({**base, "reason": "missing_revision"})
-        else:
-            tasks.append((e, gold[e["editid"]], revisions[e["oldrevisionid"]], revisions[e["newrevisionid"]]))
-
+def _run(tasks: list[tuple], workers: int, progress_every: int, log: TextIO) -> list[dict[str, Any]]:
     records, total, started = [], len(tasks), time.time()
 
     def report(done: int) -> None:
@@ -156,10 +143,43 @@ def load_pan(root: Path, workers: int = 1, progress_every: int = 2000, log: Text
     if total % progress_every:
         report(len(records))
     records.sort(key=lambda r: r["meta"]["editid"])
+    return records
+
+
+def _tasks(edits, gold, revisions, source, exclude_new_revids=frozenset()):
+    tasks, dropped = [], []
+    for e in edits:
+        base = {"editid": int(e["editid"]), "title": e["articletitle"]}
+        if int(e["newrevisionid"]) in exclude_new_revids:
+            dropped.append({**base, "reason": "also_in_pan_wvc_10"})
+        elif e["editid"] not in gold:
+            dropped.append({**base, "reason": "missing_label"})
+        elif e["oldrevisionid"] not in revisions or e["newrevisionid"] not in revisions:
+            dropped.append({**base, "reason": "missing_revision"})
+        else:
+            tasks.append((e, gold[e["editid"]], revisions[e["oldrevisionid"]], revisions[e["newrevisionid"]], source))
     dropped.sort(key=lambda d: d["editid"])
-    return records, dropped
+    return tasks, dropped
+
+
+def load_pan(root: Path, workers: int = 1, progress_every: int = 2000, log: TextIO | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    root = Path(root)
+    gold = {g["editid"]: g for g in _read_csv(root / "gold-annotations.csv")}
+    tasks, dropped = _tasks(_read_csv(root / "edits.csv"), gold, _revision_index(root / "article-revisions"), SOURCE)
+    return _run(tasks, workers, progress_every, log or sys.stderr), dropped
 
 
 def normalize_pan(root: Path, out_dir: Path, workers: int = 1, progress_every: int = 2000, log: TextIO | None = None) -> dict[str, Any]:
     records, dropped = load_pan(root, workers=workers, progress_every=progress_every, log=log)
     return write_outputs(records, dropped, out_dir, extra={"source": SOURCE, "raw_dir": str(root)})
+
+
+def normalize_pan11(root: Path, out_dir: Path, workers: int = 1, progress_every: int = 2000, log: TextIO | None = None,
+                    exclude_new_revids: Iterable[int] = ()) -> dict[str, Any]:
+    """English part of PAN-WVC-11: edit and label share one CSV. Edits already in WVC-10 are dropped."""
+    root = Path(root)
+    edits = _read_csv(root / "edits-en.csv")
+    tasks, dropped = _tasks(edits, {e["editid"]: e for e in edits}, _revision_index(root / "article-revisions-en"),
+                            SOURCE_11, frozenset(exclude_new_revids))
+    records = _run(tasks, workers, progress_every, log or sys.stderr)
+    return write_outputs(records, dropped, out_dir, extra={"source": SOURCE_11, "raw_dir": str(root)})

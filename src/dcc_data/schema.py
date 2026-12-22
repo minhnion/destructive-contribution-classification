@@ -1,6 +1,6 @@
 """Shared record schema for (before, after) edit-classification data.
 
-label = 1 means destructive (PAN: vandalism, HelloFresh: reverted), 0 means not.
+label = 1 means destructive (PAN: vandalism, HelloFresh: reverted, wiki-2026-12: labelled by reading), 0 means not.
 """
 
 from __future__ import annotations
@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from typing import Any, Iterable
 
-LABEL_SOURCES = {"human_majority", "revert_proxy"}
+LABEL_SOURCES = {"human_majority", "revert_proxy", "llm_annotator"}
 SPLITS = {"train", "dev", "test"}
 FIELDS = (
     "id", "source", "title", "section", "before", "after", "changes", "context",

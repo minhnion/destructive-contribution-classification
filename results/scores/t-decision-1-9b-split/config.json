@@ -1,0 +1,21 @@
+{
+ "hash": "a02e9b2187304983",
+ "config": {
+  "method": "t-decision-1-9b-split",
+  "family": "decision",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "questions": {
+    "vandalism": "Is this edit vandalism? Vandalism means nonsense, jokes, insults, profanity, graffiti, test typing, or blanking or replacing article text with junk.",
+    "false_claim": "Does this edit put false or made-up information into the article? This includes silently changing a number, date or name to a wrong one, hoaxes, and claims that are implausible for this subject.",
+    "promotion": "Does this edit add spam, advertising, promotional or fan wording, personal opinion, or clearly biased wording?",
+    "removal": "Does this edit remove valid, relevant content without an evident good reason? Answer no if nothing meaningful is removed, or if the removed text was wrong, redundant, off-topic or promotional.",
+    "harmless": "Was this edit made in good faith, leaving the article as good as before or better? Fixing errors, adding plausible relevant information, rewording, reorganising and reformatting all count as yes."
+   },
+   "combine": "max of the damage questions"
+  },
+  "model": "t-decision-1-9b",
+  "revision": "3b15aac70481b8715e412a9d178b5da2c1344595"
+ }
+}

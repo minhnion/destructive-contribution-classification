@@ -127,3 +127,32 @@ def test_openjev_posts_the_decision_request_to_the_shim(qwen_tok):
         assert req["questions"]["destructive"]["type"] == "noul" and "Article: Paris" in req["state"]
     finally:
         f.close()
+
+
+# ---- one question per type of damage
+
+def test_split_questions_cover_every_type_of_damage_and_an_overall_check():
+    from dcc_bench.prompts import SPLIT_QUESTIONS
+    assert set(SPLIT_QUESTIONS) == {"vandalism", "false_claim", "promotion", "removal", "harmless"}
+
+
+def test_qwen_split_asks_each_question_once_and_keeps_every_answer(qwen_fake):
+    from dcc_bench.prompts import SPLIT_QUESTIONS
+    out = run_method("qwen3.8-27b-split", qwen_fake, [VANDAL])
+    prompts = qwen_fake.prompts()
+    assert len(prompts) == len(SPLIT_QUESTIONS)
+    assert all(sum(q in p for p in prompts) == 1 for q in SPLIT_QUESTIONS.values())
+    assert out[0]["raw"]["q"] == pytest.approx({k: 0.9 for k in SPLIT_QUESTIONS})
+    assert out[0]["score"] == pytest.approx(0.9)  # untrained score: the strongest damage question
+
+
+def test_split_score_ignores_the_harmless_question():
+    from dcc_bench.methods.served import split_score
+    assert split_score({"vandalism": 0.1, "false_claim": 0.3, "promotion": 0.2, "removal": 0.0, "harmless": 0.9}) == 0.3
+
+
+def test_tdecision_split_request_sends_all_questions_together():
+    from dcc_bench.prompts import SPLIT_QUESTIONS, split_request
+    req = split_request(VANDAL)
+    assert {k: q["instructions"] for k, q in req["questions"].items()} == SPLIT_QUESTIONS
+    assert all(q["type"] == "noul" for q in req["questions"].values())

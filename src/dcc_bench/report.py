@@ -9,7 +9,7 @@ from typing import Sequence
 
 import numpy as np
 
-from .data import DATASETS, RESULTS, load_split, subsample
+from .data import DATASETS, DEV_FROM, RESULTS, load_split, subsample
 from .store import read_scores
 from .metrics import (average_precision, best_f1_threshold, bootstrap_ci, brier, ece, metrics_at_threshold,
                       roc_auc)
@@ -19,6 +19,9 @@ IMPUTE = 0.5
 SUBSETS = {
     "hellofresh-wiki": {"with_deletion": lambda r: bool((r.get("before") or "").strip())},
     "pan-wvc-10": {"high_agreement": lambda r: "low_agreement" not in (r.get("quality_flags") or [])},
+    "pan-wvc-11-en": {"high_agreement": lambda r: "low_agreement" not in (r.get("quality_flags") or [])},
+    "wiki-2026-12": {"without_removal": lambda r: r["meta"].get("damage_type") != "removal",
+                     "confident_labels": lambda r: (r.get("label_confidence") or 0) >= 0.7},
 }
 
 
@@ -89,18 +92,21 @@ def build_report(results_dir: Path | None = None, datasets: Sequence[str] = DATA
         method_dirs = [p for p in method_dirs if p.name in methods]
     rep: dict = {}
     for ds in datasets:
-        dev = subsample(load_split(ds, "dev", data_dir), limit)
+        dev_ds = DEV_FROM.get(ds, ds)
+        dev = subsample(load_split(dev_ds, "dev", data_dir), limit)
         test = subsample(load_split(ds, "test", data_dir), limit)
         rep[ds] = {}
         for mdir in method_dirs:
             cfg = json.loads((mdir / "config.json").read_text())["config"] if (mdir / "config.json").exists() else {}
-            rows = {sp: read_scores(mdir / f"{ds}.{sp}.jsonl") for sp in ("dev", "test")}
+            rows = {sp: read_scores(mdir / f"{d}.{sp}.jsonl") for d, sp in ((dev_ds, "dev"), (ds, "test"))}
             have = {sp: sum(r["id"] in rows[sp] for r in recs) for sp, recs in (("dev", dev), ("test", test))}
             if have["dev"] < len(dev) or have["test"] < len(test):
                 if have["dev"] or have["test"]:
                     rep[ds][mdir.name] = {"status": "incomplete", "have": have, "need": {"dev": len(dev), "test": len(test)}}
                 continue
             row = evaluate(rows["dev"], rows["test"], dev, test, SUBSETS.get(ds, {}), n_boot)
+            if dev_ds != ds:
+                row["dev_from"] = dev_ds
             row["family"] = cfg.get("family")
             row["model"] = cfg.get("model")
             row["per_second"] = _throughput(mdir)
@@ -125,7 +131,8 @@ def to_markdown(rep: dict) -> str:
         any_row = next(iter(ok.values()))
         lines += [f"## {ds}", "",
                   f"test: {any_row['test']['n']} edits, {any_row['test']['n_pos']} destructive "
-                  f"({100 * any_row['test']['n_pos'] / any_row['test']['n']:.1f}%); dev: {any_row['dev']['n']} edits", "",
+                  f"({100 * any_row['test']['n_pos'] / any_row['test']['n']:.1f}%); dev: {any_row['dev']['n']} edits"
+                  + (f" of {any_row['dev_from']}" if any_row.get("dev_from") else ""), "",
                   "| method | family | test AP [95% CI] | test ROC-AUC | F1 @dev thr [95% CI] | P | R | F1 @0.5 | dev AP | ECE | edits/s | failed |",
                   "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for m, r in sorted(ok.items(), key=lambda kv: -(kv[1]["test"]["ap"] or 0)):

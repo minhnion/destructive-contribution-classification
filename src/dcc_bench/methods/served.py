@@ -12,7 +12,8 @@ import time
 import httpx
 import numpy as np
 
-from ..prompts import JUDGE_SYSTEM, QUESTION, decision_request, judge_user, safeguard_messages
+from ..prompts import (JUDGE_SYSTEM, QUESTION, SPLIT_QUESTIONS, decision_request, judge_user, safeguard_messages,
+                       split_request)
 from ..readout import _top_by_id, binary_prob_from_top, harmony_readout_prompt, split_harmony, yes_no_token_ids
 from ..render import render_state
 from .base import AsyncMethod, Method, failed, with_retries
@@ -22,6 +23,11 @@ PINNED_DATE = "2026-12-21"  # gpt-oss templates print today's date; pin it so pr
 
 class Retryable(RuntimeError):
     pass
+
+
+def split_score(q: dict[str, float]) -> float:
+    """Untrained combination: the strongest damage question. scripts/combine_scores.py fits a better one on dev."""
+    return max(p for k, p in q.items() if k != "harmless")
 
 
 def served_model(url: str) -> str:
@@ -133,8 +139,8 @@ class QwenJudge(_ServedLM):
         await super().asetup()
         self.pos, self.neg = yes_no_token_ids(self.tok)
 
-    def prompt(self, rec, order, thinking=False):
-        msgs = [{"role": "system", "content": JUDGE_SYSTEM}, {"role": "user", "content": judge_user(rec, order)}]
+    def prompt(self, rec, order, thinking=False, question=QUESTION):
+        msgs = [{"role": "system", "content": JUDGE_SYSTEM}, {"role": "user", "content": judge_user(rec, order, question)}]
         kw = {"reasoning_effort": "low"} if thinking else {}
         return self.tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=thinking,
                                             **kw)
@@ -147,6 +153,20 @@ class QwenJudge(_ServedLM):
             raise RuntimeError("no Yes/No in the top logprobs")
         return {"score": sum(ps) / len(ps), "raw": {"p": [r[0] for r in reads], "mass": [r[1] for r in reads],
                                                     "missing": [r[2] for r in reads]}}
+
+
+class QwenSplit(QwenJudge):
+    """One question per type of damage, one answer order each. raw.q keeps every answer."""
+    name = "qwen3.8-27b-split"
+    params = {"thinking": False, "orders": ["Yes/No"], "questions": SPLIT_QUESTIONS, "combine": "max of the damage questions"}
+
+    async def score_one(self, rec):
+        reads = await asyncio.gather(*(self.lm.readout(self.ids(self.prompt(rec, ("Yes", "No"), question=q)), self.pos, self.neg)
+                                       for q in SPLIT_QUESTIONS.values()))
+        q = {k: r[0] for k, r in zip(SPLIT_QUESTIONS, reads)}
+        if any(math.isnan(p) for p in q.values()):
+            raise RuntimeError("no Yes/No in the top logprobs")
+        return {"score": split_score(q), "raw": {"q": q}}
 
 
 class QwenThink(QwenJudge):
@@ -264,6 +284,22 @@ class TDecision9B(_TDecision):
 class TDecision27B(_TDecision):
     name = model = server = "t-decision-1-27b"
     params = {"question": "noul", "adapter": "src/tdecision_adapter.py"}
+
+
+class _TDecisionSplit(_TDecision):
+    """One question per type of damage in a single request."""
+
+    async def score_one(self, rec):
+        async def go():
+            return await self.client.adecide(split_request(rec))
+        ans = (await with_retries(go, attempts=3, retry_on=(httpx.TransportError,)))["answers"]
+        q = {k: float(ans[k]["noul"] if isinstance(ans[k], dict) else ans[k]) for k in SPLIT_QUESTIONS}
+        return {"score": split_score(q), "raw": {"q": q}}
+
+
+class TDecision9BSplit(_TDecisionSplit):
+    name, model, server = "t-decision-1-9b-split", "t-decision-1-9b", "t-decision-1-9b"
+    params = {"questions": SPLIT_QUESTIONS, "combine": "max of the damage questions"}
 
 
 class OpenJev(AsyncMethod):

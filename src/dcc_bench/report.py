@@ -19,10 +19,15 @@ IMPUTE = 0.5
 SUBSETS = {
     "hellofresh-wiki": {"with_deletion": lambda r: bool((r.get("before") or "").strip())},
     "pan-wvc-10": {"high_agreement": lambda r: "low_agreement" not in (r.get("quality_flags") or [])},
-    "pan-wvc-11-en": {"high_agreement": lambda r: "low_agreement" not in (r.get("quality_flags") or [])},
     "wiki-2026-12": {"without_removal": lambda r: r["meta"].get("damage_type") != "removal",
                      "confident_labels": lambda r: (r.get("label_confidence") or 0) >= 0.7},
 }
+
+
+def scored_datasets(results_dir: Path) -> list[str]:
+    """Every known dataset that has test scores, so a routine report never drops one."""
+    known = dict.fromkeys([*DATASETS, *DEV_FROM])
+    return [d for d in known if any((results_dir / "scores").glob(f"*/{d}.test.jsonl"))] or list(DATASETS)
 
 
 def _arrays(rows: dict, recs: list[dict]):

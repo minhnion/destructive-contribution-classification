@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
 
     rp = sub.add_parser("report", help="metrics from the score files")
     rp.add_argument("--results", type=Path, default=RESULTS)
-    rp.add_argument("--datasets", default=",".join(DATASETS))
+    rp.add_argument("--datasets", help="default: every dataset with test scores")
     rp.add_argument("--n-boot", type=int, default=1000)
     rp.add_argument("--limit", type=int, help="evaluate on the same fixed subset a --limit run scored")
 
@@ -77,8 +77,8 @@ def main(argv: list[str] | None = None) -> int:
         print(n)
         return 0
     if args.cmd == "report":
-        from .report import build_report, to_markdown, write_report
-        rep = build_report(args.results, datasets=args.datasets.split(","), n_boot=args.n_boot, limit=args.limit)
+        from .report import build_report, to_markdown, write_report, scored_datasets
+        rep = build_report(args.results, datasets=args.datasets.split(",") if args.datasets else scored_datasets(args.results), n_boot=args.n_boot, limit=args.limit)
         j, m = write_report(rep, args.results)
         print(to_markdown(rep))
         print(f"wrote {j} and {m}", file=sys.stderr)

@@ -12,7 +12,7 @@ A binary classifier layer, kept separate from an internal LLM-Wiki service, that
 
 ## Two packages (both in `src/`, installed editable by `pyproject.toml`)
 
-- `dcc_data`: normalizes raw datasets into one JSONL schema. Commands are `python -I -m dcc_data {pan,hellofresh,validate}`. The schema and per-dataset conventions are documented in `data/README.md`.
+- `dcc_data`: normalizes raw datasets into one JSONL schema. Commands are `python -I -m dcc_data {pan,pan11,hellofresh,validate}`; `wiki-2026-12` is built by `scripts/fetch_wiki_recent.py` and `scripts/label_sheet.py` (rebuild it from the committed annotations with `fetch_wiki_recent.py rebuild`). The schema and per-dataset conventions are documented in `data/README.md`.
 - `dcc_bench`: the zero-shot benchmark harness. Commands are `python -I -m dcc_bench {list,score,pending,report}`. The protocol is documented in `results/README.md`.
 
 ## Environments
@@ -34,8 +34,8 @@ Always run Python with `-I`, because model repos and raw data are untrusted.
 
 ```bash
 # tests
-.venv/bin/python -I -m pytest -o addopts="" -q tests --ignore=tests/bench                    # data pipeline (96)
-HF_HUB_OFFLINE=1 .venv-infer/bin/python -I -m pytest -o addopts="" -q -p no:cacheprovider tests --rootdir .   # everything (148)
+.venv/bin/python -I -m pytest -o addopts="" -q tests --ignore=tests/bench                    # data pipeline (122)
+HF_HUB_OFFLINE=1 .venv-infer/bin/python -I -m pytest -o addopts="" -q -p no:cacheprovider tests --rootdir .   # everything (190)
 HF_HUB_OFFLINE=1 .venv-infer/bin/python -I -m pytest -o addopts="" -q -p no:cacheprovider tests/bench/test_metrics.py::test_average_precision_hand_example --rootdir .
 
 # data (deterministic: a rerun gives identical splits)
@@ -49,6 +49,8 @@ scripts/bench_all.sh                                   # full run, resumable, or
 LIMIT=40 RESULTS=results/trial scripts/bench_all.sh    # end-to-end trial on 40 records per split
 . scripts/infer_env.sh && python -I -m dcc_bench score <method> --limit 20   # needs the method's server already up
 python -I -m dcc_bench report && python -I scripts/analyze_bench.py
+SPLITS=test DATASETS=wiki-2026-12,pan-wvc-11-en scripts/bench_server.sh SERVER UTIL METHOD...   # one server, chosen sets
+python -I scripts/combine_scores.py; python -I scripts/analyze_wiki.py   # CPU only, read the score files
 ```
 
 ## Benchmark architecture (`src/dcc_bench`)
@@ -63,6 +65,7 @@ The flow is `data.load_split` → `render` + `prompts` → `Method.score(chunk)`
 
 **Methods**
 - Every method returns P(destructive) per record. The registry is `methods/__init__.py:METHODS`.
+- `*-split` methods ask five narrow questions (`prompts.SPLIT_QUESTIONS`) and keep every answer in `raw.q`. `combine.py` turns answers or several methods' scores into one score with a logistic regression fitted on PAN-10 dev.
 - `Method.server` names the vLLM model a method needs; `dcc_bench list --server X` lists the methods per server. `scripts/serve_lib.sh` maps a server name to `vllm serve` args and GPU utilisation. `bench_all.sh` names the methods for each server explicitly, and uses `pending` to skip servers that have no work left.
 - In-process methods live in `methods/local.py` (toxic-bert, DeBERTa NLI, laya, Nemotron). `methods/baselines.py` holds the shortcut baselines.
 - Served methods in `methods/served.py` talk to vLLM's OpenAI `/v1/completions` on `:8100`. OpenJev goes through its repo's shim on `:8101`.
@@ -81,6 +84,7 @@ The flow is `data.load_split` → `render` + `prompts` → `Method.score(chunk)`
 
 **Report** (`report.py`)
 - The threshold is chosen for best F1 on dev, then applied once to test. AP is the primary metric.
+- Test-only sets (`pan-wvc-11-en`, `wiki-2026-12`) take their dev from PAN-10 (`data.DEV_FROM`). `load_split("pan-wvc-11-en", "test")` returns a fixed 4,000-edit subset unless `full=True`.
 - Also reported: bootstrap CIs, subsets (HelloFresh `with_deletion`, PAN `high_agreement`) and throughput from `runs.jsonl`.
 - A method whose ids don't cover the eval set is reported as incomplete.
 
@@ -96,6 +100,8 @@ The flow is `data.load_split` → `render` + `prompts` → `Method.score(chunk)`
 
 - **Do not draw conclusions from HelloFresh.** Its label leaks through the form of the edit: a model that reads no words (`dcc_bench.shape`) gets AP 0.814, above every LLM. Run `scripts/check_shape_leak.py` on any new dataset before trusting scores on it, and do not train on HelloFresh.
 - **PAN is 8% positive.** Report AP and positive-class F1, not accuracy.
-- **Report the two datasets separately.** Dev→test shift on HelloFresh is real: the test split is May 2024 only.
+- **Report every dataset separately.** Their label definitions differ: PAN marks mostly crude vandalism, and pure removals are labelled destructive less often than other edits (2.5% against 8.8% overall in PAN-10 train); `wiki-2026-12` follows this project's broader definition. A combination fitted on PAN therefore learns to ignore removals.
+- **`wiki-2026-12` is labelled by Claude** (500 edits, treated as trusted by the user). Whether unexplained removal of valid content counts as destructive is undecided, so report results with and without `removal`.
+- **Thresholds do not transfer from PAN.** At the PAN threshold every method misses about half of the destructive edits in `wiki-2026-12`.
 - `data/`, `models/`, per-edit score files and logs are not committed. Score files quote dataset text, including third-party personal data.
 - Code is Apache-2.0 (`LICENSE`). Datasets and models keep their own licenses; OpenJev is non-commercial.

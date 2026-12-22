@@ -65,3 +65,13 @@ def test_a_combination_is_fitted_on_dev_only_and_reported_against_a_baseline():
     out = evaluate_combo(xd, y_dev, xt, y_test, baseline=xt[:, 0], n_boot=200)
     assert out["ap"] > out["baseline_ap"] and out["ap_gain_ci"][0] > 0
     assert 0 < out["f1"] <= 1 and len(out["scores"]) == 1500
+
+
+def test_the_report_covers_every_set_that_has_test_scores(tmp_path):
+    from dcc_bench.report import scored_datasets
+    d = tmp_path / "scores" / "m"
+    d.mkdir(parents=True)
+    for f in ("wiki-2026-12.test.jsonl", "pan-wvc-10.dev.jsonl", "pan-wvc-10.test.jsonl"):
+        (d / f).write_text("")
+    assert scored_datasets(tmp_path) == ["pan-wvc-10", "wiki-2026-12"]  # known order; hellofresh and PAN-11 have no scores
+    assert scored_datasets(tmp_path / "empty") == ["pan-wvc-10", "hellofresh-wiki"]  # nothing scored: the default sets

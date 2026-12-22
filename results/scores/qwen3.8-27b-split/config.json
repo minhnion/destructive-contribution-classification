@@ -1,0 +1,25 @@
+{
+ "hash": "f504e890c91f7589",
+ "config": {
+  "method": "qwen3.8-27b-split",
+  "family": "llm-judge",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "thinking": false,
+   "orders": [
+    "Yes/No"
+   ],
+   "questions": {
+    "vandalism": "Is this edit vandalism? Vandalism means nonsense, jokes, insults, profanity, graffiti, test typing, or blanking or replacing article text with junk.",
+    "false_claim": "Does this edit put false or made-up information into the article? This includes silently changing a number, date or name to a wrong one, hoaxes, and claims that are implausible for this subject.",
+    "promotion": "Does this edit add spam, advertising, promotional or fan wording, personal opinion, or clearly biased wording?",
+    "removal": "Does this edit remove valid, relevant content without an evident good reason? Answer no if nothing meaningful is removed, or if the removed text was wrong, redundant, off-topic or promotional.",
+    "harmless": "Was this edit made in good faith, leaving the article as good as before or better? Fixing errors, adding plausible relevant information, rewording, reorganising and reformatting all count as yes."
+   },
+   "combine": "max of the damage questions"
+  },
+  "model": "qwen3.8-27b",
+  "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+ }
+}

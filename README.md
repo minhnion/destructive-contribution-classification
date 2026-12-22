@@ -7,28 +7,36 @@ A standalone control layer for an internal LLM-Wiki. It labels each wiki edit as
 
 The input is the **before** and **after** text of a single edit, in English. The repo covers the classification problem only; there is no integration contract with the wiki service yet.
 
-## Current results (zero-shot, no fine-tuning)
+## Current results (no fine-tuning)
 
-16 methods were benchmarked on two datasets. Each method scored 10,095 edits on one shared A100 80GB. The decision threshold is chosen on dev and applied once to test.
+16 methods were first benchmarked on PAN-WVC-10. The strongest ones were then checked on two fresh test sets. The table shows average precision (AP), which is comparable within a column but not across columns, because the share of destructive edits differs.
 
-| Method | PAN-WVC-10: AP / F1 | HelloFresh: AP / F1 (not reliable, see below) | Speed (edits/s) | License |
-|---|---|---|---|---|
-| **AnyJev L0 + Qwen3.8-27B** | **0.859 / 0.806** | 0.724 / 0.626 | 4.2 | Apache-2.0 |
-| OpenJev-FP8 | 0.849 / 0.790 | 0.666 / 0.597 | 5.3 | CC-BY-NC-4.0 |
-| Qwen3.8-27B judge (thinking off) | 0.834 / 0.746 | 0.682 / 0.597 | 4.4 | Apache-2.0 |
-| T-Decision-1-27B | 0.807 / 0.729 | 0.638 / 0.589 | 7.9 | Apache-2.0 |
-| T-Decision-1-9B | 0.775 / 0.692 | 0.627 / 0.560 | 26.8 | Apache-2.0 |
-| Best baseline | 0.080 / 0.147 | 0.404 / 0.576 | – | – |
+| Method | PAN-WVC-10 (2009) | PAN-WVC-11 English (2010) | Wikipedia, Dec 2026 | Speed (edits/s) | License |
+|---|---|---|---|---|---|
+| **AnyJev L0 + Qwen3.8-27B** | **0.859** | 0.859 | **0.925** | 4.2 | Apache-2.0 |
+| OpenJev-FP8 | 0.849 | 0.814 | 0.895 | 5.3 | CC-BY-NC-4.0 |
+| Qwen3.8-27B judge (thinking off) | 0.834 | 0.829 | 0.899 | 4.4 | Apache-2.0 |
+| T-Decision-1-27B | 0.807 | 0.812 | 0.868 | 7.9 | Apache-2.0 |
+| T-Decision-1-9B, one question | 0.775 | 0.792 | 0.848 | 26.8 | Apache-2.0 |
+| T-Decision-1-9B, five questions + small combiner | 0.902 | **0.894** | 0.887 | 6.5 | Apache-2.0 |
+| gpt-oss-safeguard-20b | 0.688 | 0.735 | 0.819 | 28.1 | Apache-2.0 |
 
 Main findings:
-- Decision models and LLMs read through answer-token logprobs far outperform off-the-shelf detectors (toxicity, NLI).
-- Letting a model reason before answering made results worse for both models tried: gpt-oss-safeguard-20b and Qwen3.8-27B with thinking on.
-- Raw probabilities are miscalibrated for this task, so the threshold must be tuned on dev data.
-- **Correction (2026-12-22): do not draw conclusions from the HelloFresh numbers.** The dataset leaks its label through the *form* of the edit: 37.1% of its kept edits are pure additions, against 0.1% of its reverted ones.
-  - A small model that sees only edit length, number of changed regions and character-class shares, and no words, reaches AP 0.814 there. The best LLM reaches 0.724.
-  - PAN-WVC-10 does not have this problem. Reproduce with `scripts/check_shape_leak.py`; numbers are in `results/shape_leak.json`.
+- **AnyJev on Qwen3.8-27B is the best single method on all three sets.** On both fresh sets its lead over the Qwen judge, OpenJev and both T-Decision models has a 95% confidence interval above zero.
+- **Asking five narrow questions instead of one** adds 0.04–0.13 AP to the 9B model. The answers are combined by a logistic regression fitted on PAN-WVC-10 dev. This beats AnyJev on the PAN sets but not on the 2026 edits, partly because the regression learns PAN's narrower labels.
+- **Thresholds do not transfer between datasets.** With the PAN threshold, AnyJev finds only 56% of the destructive 2026 edits (F1 0.71). Choosing the threshold on about 100 labelled edits from the target wiki raises F1 to about 0.85.
+- **Subtle false claims remain hard.** With a tuned threshold, AnyJev finds 98% of crude vandalism but 60% of false claims. Many of those cannot be judged from the edit text alone.
+- Off-the-shelf detectors (toxicity, NLI) are far behind. Letting a model reason before answering made results worse for both models tried.
 
-The full report (in Vietnamese) covers confidence intervals, GPU cost, error analysis and label noise: [`reports/Benchmark zero-shot phân loại edit phá hoại.md`](reports/Benchmark%20zero-shot%20ph%C3%A2n%20lo%E1%BA%A1i%20edit%20ph%C3%A1%20ho%E1%BA%A1i.md). The full table for all 16 methods is in [`results/summary.md`](results/summary.md).
+About the test sets:
+- **Wikipedia, Dec 2026** has 500 edits labelled by Claude, without human review. Reverted and kept edits were matched on the form of the edit. The 29.8% share of destructive edits comes from the sampling.
+- **HelloFresh is excluded from conclusions.** It leaks its label through the *form* of the edit: a model that sees no words reaches AP 0.814 there, while the best LLM reaches 0.724. Check any new dataset with `scripts/check_shape_leak.py`.
+
+Reports (in Vietnamese):
+- [`Kiểm chứng trên dữ liệu mới và tách câu hỏi`](reports/Ki%E1%BB%83m%20ch%E1%BB%A9ng%20tr%C3%AAn%20d%E1%BB%AF%20li%E1%BB%87u%20m%E1%BB%9Bi%20v%C3%A0%20t%C3%A1ch%20c%C3%A2u%20h%E1%BB%8Fi.md): fresh test sets, split questions, score combination, thresholds and recommendations.
+- [`Benchmark zero-shot phân loại edit phá hoại`](reports/Benchmark%20zero-shot%20ph%C3%A2n%20lo%E1%BA%A1i%20edit%20ph%C3%A1%20ho%E1%BA%A1i.md): the first benchmark of all 16 methods, GPU cost and label noise.
+
+All tables are in [`results/summary.md`](results/summary.md).
 
 ## Layout
 
@@ -74,6 +82,11 @@ scripts/setup_infer_env.sh
 LIMIT=40 RESULTS=results/trial scripts/bench_all.sh   # end-to-end trial run
 scripts/bench_all.sh                                  # full run (about 6 hours on an A100)
 . scripts/infer_env.sh && python -I scripts/analyze_bench.py
+
+# 5. Fresh test sets: one call per served model (see scripts/serve_lib.sh), then the CPU-only analysis
+.venv/bin/python -I scripts/fetch_wiki_recent.py rebuild && .venv/bin/python -I scripts/label_sheet.py build   # refetch the edit texts, attach the committed labels
+SPLITS=test DATASETS=wiki-2026-12,pan-wvc-11-en scripts/bench_server.sh qwen3.8-27b 0.80 anyjev-l0-qwen3.8-27b
+python -I -m dcc_bench report && python -I scripts/combine_scores.py && python -I scripts/analyze_wiki.py
 ```
 
 `scripts/setup_infer_env.sh` and `scripts/infer_env.sh` work around a host driver (570) that is older than the CUDA runtime vLLM ships with. They do this through NVIDIA's CUDA forward-compatibility libraries, which only affect processes that source `infer_env.sh`. If your driver is 580 or newer, the compat libraries are not needed. The GPU memory fractions in `scripts/serve_lib.sh` (0.45–0.83 of an 80 GB card) assume other processes already hold about 12 GiB. Adjust them for your GPU.
@@ -90,8 +103,10 @@ The harness tests use a fake vLLM server, so they need no GPU. Some of them need
 ## Data and licenses
 
 - **PAN-WVC-10** (Potthast 2010) has human labels. The Zenodo page gives its license as CC BY 4.0, and the Wikipedia text inside it is CC BY-SA.
+- **PAN-WVC-11** (Potthast and Holfeld 2011), English part only, has human labels. Edits already in PAN-WVC-10 are removed.
+- **wiki-2026-12** is built by this repo from the public Wikipedia API. Only revision ids, labels and revert status are committed (`data/annotations/`); the edit text is CC BY-SA 4.0 and is fetched again by the script.
 - **HelloFresh** (Franzmeyer et al., Findings ACL 2024) has proxy labels: whether the edit was reverted. The source repo has no LICENSE file, and the text is Wikipedia content.
-- This repo does not redistribute either dataset. The scripts download them from their sources at pinned versions.
+- This repo does not redistribute the text of any dataset. The scripts download it from the sources.
 - **Models:** each model's license is listed in `models/README.md`.
   - **OpenJev is non-commercial only** (CC-BY-NC-4.0).
   - Nemotron uses OpenMDW-1.1.

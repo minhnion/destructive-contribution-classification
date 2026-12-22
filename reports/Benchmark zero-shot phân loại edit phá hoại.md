@@ -8,6 +8,7 @@
 > - Khi chỉ so các edit có hình dạng tương tự nhau, AUC của AnyJev giảm từ 0.814 xuống 0.723, gần bằng Qwen judge (0.716). Vì vậy kết luận "AnyJev thắng rõ trên HelloFresh" không còn vững.
 > - PAN không bị như vậy: AUC của các method mạnh gần như giữ nguyên (AnyJev 0.967 và 0.965). Các kết luận dựa trên PAN vẫn đúng.
 > - Đo lại bằng `scripts/check_shape_leak.py`, kết quả ở `results/shape_leak.json`.
+> - Kết quả trên hai bộ kiểm tra mới thay cho HelloFresh nằm ở báo cáo `Kiểm chứng trên dữ liệu mới và tách câu hỏi.md`.
 
 ## Tóm tắt
 

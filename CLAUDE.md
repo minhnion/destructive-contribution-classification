@@ -8,7 +8,7 @@ A binary classifier layer, kept separate from an internal LLM-Wiki service, that
 
 - **Input:** the (before, after) text of one edit. Wiki content is English.
 - **Scope:** classification only. There is no integration contract with the wiki service yet, so don't design one unasked.
-- **Language:** docs and reports (`reports/`, `*/README.md`) are written in Vietnamese. Code, comments and tests are in English.
+- **Language:** the root `README.md` is in English. The other docs and reports (`reports/`, `research_notes/`, `data/`, `models/` and `results/` READMEs) are in Vietnamese. Code, comments and tests are in English.
 
 ## Two packages (both in `src/`, installed editable by `pyproject.toml`)
 
@@ -98,3 +98,4 @@ The flow is `data.load_split` → `render` + `prompts` → `Method.score(chunk)`
 - **PAN is 8% positive.** Report AP and positive-class F1, not accuracy.
 - **Report the two datasets separately.** Dev→test shift on HelloFresh is real: the test split is May 2024 only.
 - `data/`, `models/`, per-edit score files and logs are not committed. Score files quote dataset text, including third-party personal data.
+- Code is Apache-2.0 (`LICENSE`). Datasets and models keep their own licenses; OpenJev is non-commercial.

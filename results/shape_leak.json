@@ -1,0 +1,154 @@
+{
+ "pan-wvc-10": {
+  "train_split": "train",
+  "n_train": 21492,
+  "n_test": 2640,
+  "prevalence": 0.0795,
+  "form_only": {
+   "ap": 0.4481,
+   "auc": 0.8343
+  },
+  "methods": {
+   "all-positive": {
+    "auc": 0.5,
+    "auc_same_form": 0.5
+   },
+   "anyjev-l0-qwen3.8-27b": {
+    "auc": 0.9668,
+    "auc_same_form": 0.9646
+   },
+   "deberta-nli-contradiction": {
+    "auc": 0.5225,
+    "auc_same_form": 0.5769
+   },
+   "deberta-nli-zeroshot": {
+    "auc": 0.5957,
+    "auc_same_form": 0.6978
+   },
+   "deleted-share": {
+    "auc": 0.3481,
+    "auc_same_form": 0.4811
+   },
+   "gpt-oss-safeguard-20b-direct": {
+    "auc": 0.9385,
+    "auc_same_form": 0.9262
+   },
+   "gpt-oss-safeguard-20b-reason": {
+    "auc": 0.9094,
+    "auc_same_form": 0.8806
+   },
+   "has-deletion": {
+    "auc": 0.4585,
+    "auc_same_form": 0.499
+   },
+   "laya": {
+    "auc": 0.5775,
+    "auc_same_form": 0.6227
+   },
+   "nemotron-3.5-decision-8b": {
+    "auc": 0.8868,
+    "auc_same_form": 0.9129
+   },
+   "openjev-fp8": {
+    "auc": 0.963,
+    "auc_same_form": 0.9653
+   },
+   "qwen3.8-27b-judge": {
+    "auc": 0.9647,
+    "auc_same_form": 0.9639
+   },
+   "qwen3.8-27b-think": {
+    "auc": 0.9236,
+    "auc_same_form": 0.9195
+   },
+   "t-decision-1-27b": {
+    "auc": 0.9616,
+    "auc_same_form": 0.963
+   },
+   "t-decision-1-9b": {
+    "auc": 0.948,
+    "auc_same_form": 0.9512
+   },
+   "toxic-bert": {
+    "auc": 0.8368,
+    "auc_same_form": 0.8196
+   }
+  }
+ },
+ "hellofresh-wiki": {
+  "train_split": "train",
+  "n_train": 7581,
+  "n_test": 4040,
+  "prevalence": 0.3072,
+  "form_only": {
+   "ap": 0.8143,
+   "auc": 0.9018
+  },
+  "methods": {
+   "all-positive": {
+    "auc": 0.5,
+    "auc_same_form": 0.5
+   },
+   "anyjev-l0-qwen3.8-27b": {
+    "auc": 0.8137,
+    "auc_same_form": 0.7227
+   },
+   "deberta-nli-contradiction": {
+    "auc": 0.6086,
+    "auc_same_form": 0.5435
+   },
+   "deberta-nli-zeroshot": {
+    "auc": 0.6325,
+    "auc_same_form": 0.5709
+   },
+   "deleted-share": {
+    "auc": 0.6329,
+    "auc_same_form": 0.5178
+   },
+   "gpt-oss-safeguard-20b-direct": {
+    "auc": 0.7374,
+    "auc_same_form": 0.6893
+   },
+   "gpt-oss-safeguard-20b-reason": {
+    "auc": 0.7297,
+    "auc_same_form": 0.6742
+   },
+   "has-deletion": {
+    "auc": 0.6731,
+    "auc_same_form": 0.503
+   },
+   "laya": {
+    "auc": 0.5821,
+    "auc_same_form": 0.4902
+   },
+   "nemotron-3.5-decision-8b": {
+    "auc": 0.742,
+    "auc_same_form": 0.6303
+   },
+   "openjev-fp8": {
+    "auc": 0.775,
+    "auc_same_form": 0.708
+   },
+   "qwen3.8-27b-judge": {
+    "auc": 0.796,
+    "auc_same_form": 0.7163
+   },
+   "qwen3.8-27b-think": {
+    "auc": 0.7287,
+    "auc_same_form": 0.674
+   },
+   "t-decision-1-27b": {
+    "auc": 0.7648,
+    "auc_same_form": 0.6891
+   },
+   "t-decision-1-9b": {
+    "auc": 0.7414,
+    "auc_same_form": 0.6727
+   },
+   "toxic-bert": {
+    "auc": 0.5573,
+    "auc_same_form": 0.5679
+   }
+  }
+ }
+}

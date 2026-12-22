@@ -94,7 +94,7 @@ The flow is `data.load_split` → `render` + `prompts` → `Method.score(chunk)`
 
 ## Data caveats that affect any new method
 
-- **HelloFresh labels are a revert proxy.** It has a strong shortcut: pure additions are almost never reverted. Always compare against the `has-deletion` baseline and the `with_deletion` subset.
+- **Do not draw conclusions from HelloFresh.** Its label leaks through the form of the edit: a model that reads no words (`dcc_bench.shape`) gets AP 0.814, above every LLM. Run `scripts/check_shape_leak.py` on any new dataset before trusting scores on it, and do not train on HelloFresh.
 - **PAN is 8% positive.** Report AP and positive-class F1, not accuracy.
 - **Report the two datasets separately.** Dev→test shift on HelloFresh is real: the test split is May 2024 only.
 - `data/`, `models/`, per-edit score files and logs are not committed. Score files quote dataset text, including third-party personal data.

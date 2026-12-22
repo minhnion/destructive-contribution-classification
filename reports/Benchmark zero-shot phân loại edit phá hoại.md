@@ -2,17 +2,22 @@
 
 *Ngày 21/12/2026. Mọi method chạy inference trực tiếp trên một A100 80GB dùng chung. Không có training, không fine-tune, không tune prompt.*
 
+> **Đính chính ngày 22/12/2026: không dùng số HelloFresh trong báo cáo này để kết luận.**
+> - Bộ HelloFresh gốc để lộ nhãn qua *hình dạng* của edit. Trong file CSV gốc, 37.1% edit được giữ là thuần thêm, còn ở edit bị revert chỉ có 0.1%.
+> - Một mô hình nhỏ chỉ nhìn độ dài, số vùng sửa và tỉ lệ chữ hoa/số/dấu câu, không đọc từ nào, đạt AP 0.814 (AUC 0.902). Con số này cao hơn mọi LLM trong bảng (tốt nhất 0.724).
+> - Khi chỉ so các edit có hình dạng tương tự nhau, AUC của AnyJev giảm từ 0.814 xuống 0.723, gần bằng Qwen judge (0.716). Vì vậy kết luận "AnyJev thắng rõ trên HelloFresh" không còn vững.
+> - PAN không bị như vậy: AUC của các method mạnh gần như giữ nguyên (AnyJev 0.967 và 0.965). Các kết luận dựa trên PAN vẫn đúng.
+> - Đo lại bằng `scripts/check_shape_leak.py`, kết quả ở `results/shape_leak.json`.
+
 ## Tóm tắt
 
-1. **Tốt nhất ở cả hai bộ: AnyJev L0 chạy trên Qwen3.8-27B.**
-   - PAN: AP 0.859, F1 0.806.
-   - HelloFresh: AP 0.724, F1 0.626.
+1. **Tốt nhất trên PAN: AnyJev L0 chạy trên Qwen3.8-27B** (AP 0.859, F1 0.806).
    - Bám sát ngay sau là OpenJev-FP8 và Qwen3.8-27B ở vai judge. Trên PAN, khoảng tin cậy của ba method này chồng lên nhau.
 2. **Nhóm decision model và LLM đọc logprob vượt xa nhóm detector có sẵn.** toxic-bert chỉ bắt được phá hoại thô trên PAN (AP 0.55). DeBERTa NLI và laya gần như ngang baseline.
-3. **HelloFresh khó hơn nhiều.**
+3. **HelloFresh: số liệu dưới đây không phản ánh khả năng phát hiện phá hoại (xem đính chính).**
    - Xét theo F1, method tốt nhất chỉ hơn đường tắt "có xoá text" khoảng 5 điểm (0.626 so với 0.576).
    - Xét theo AP thì khoảng cách rõ hơn nhiều (0.724 so với 0.404).
-   - Trên tập con có xoá text (`with_deletion`), tức khi đã gỡ đường tắt, AP vẫn đạt 0.746, so với 0.404 của baseline.
+   - Tập con có xoá text (`with_deletion`) chỉ gỡ được một phần đường tắt, nên AP 0.746 ở đây cũng không dùng để kết luận.
 4. **Cho model suy luận trước khi trả lời làm kết quả kém đi, ở cả hai model.**
    - Qwen3.8-27B bật thinking: AP PAN 0.682 so với 0.834 khi tắt, AP HelloFresh 0.589 so với 0.682. Đổi lại nó chậm hơn 4 lần.
    - gpt-oss-safeguard-20b có reasoning: AP PAN 0.342 so với 0.688 khi đọc thẳng. Khi suy luận, model gắn cờ 42% edit của PAN là phá hoại (precision 0.19 nếu lấy nhãn cứng), và điểm bị dồn về 0 hoặc 1.
@@ -54,7 +59,7 @@ Chi tiết giao thức nằm ở `results/README.md`. Tóm tắt:
 | deberta-nli-contradiction | detector | 0.103 | 0.522 | 0.149 | 0.092 | 0.386 | 0.144 |
 | all-positive | baseline | 0.080 | 0.500 | 0.147 | 0.080 | 1.000 | 0.147 |
 
-### HelloFresh (nhãn proxy: bị revert, năm 2024)
+### HelloFresh (nhãn proxy: bị revert, năm 2024) — chỉ để tham khảo, xem đính chính ở đầu báo cáo
 
 | method | nhóm | AP [95% CI] | ROC-AUC | F1 @ngưỡng dev | P | R | AP tập con `with_deletion` |
 |---|---|---|---|---|---|---|---|
@@ -86,7 +91,7 @@ Bảng đầy đủ, gồm cả CI của F1 và ROC-AUC, ECE, Brier và kết qu
   - AnyJev L0: đọc cả hai thứ tự Yes/No, cộng content-free prior.
   - OpenJev: shim và nhiệt độ hiệu chỉnh riêng của repo.
   - Prompt judge của harness.
-- AnyJev nhỉnh hơn ở cả hai bộ. Trên HelloFresh, khoảng tin cậy của AnyJev không chồng lên của OpenJev; trên PAN thì có chồng.
+- Trên PAN, AnyJev nhỉnh hơn nhưng khoảng tin cậy chồng lên OpenJev và Qwen judge. Trên HelloFresh, phần hơn của AnyJev chủ yếu đến từ đường tắt hình dạng.
 
 **Kích thước model có tác dụng, nhưng không tuyến tính.** T-Decision-27B hơn T-Decision-9B khoảng 1–3 điểm AP, đổi lại chậm hơn 3.4 lần. Nemotron-8B thua T-Decision-9B rõ rệt trên PAN (0.49 so với 0.78), dù ROC-AUC vẫn ở mức 0.89.
 

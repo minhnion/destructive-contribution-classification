@@ -81,7 +81,7 @@ Pipeline không giữ tên hoặc IP người sửa và không giữ edit commen
 
 ## Điểm cần lưu ý khi benchmark
 
-1. **HelloFresh có một đường tắt rất mạnh theo hình dạng của diff.**
+1. **Không dùng HelloFresh để kết luận hay để train: nhãn bị lộ qua hình dạng của diff.** Một mô hình không đọc từ nào đạt AP 0.814 trên test, cao hơn mọi LLM (`scripts/check_shape_leak.py`).
    - Thuần thêm (`before == ""`): 35.4% các edit kept, nhưng chỉ 0.1% các edit reverted.
    - Riêng luật "có xoá text → destructive" đã đạt F1(pos) = 0.575 trên test, trong khi đoán tất cả là positive cho 0.470.
    - Cần luôn so sánh với baseline này, và báo thêm kết quả trên tập con có `before != ""`.

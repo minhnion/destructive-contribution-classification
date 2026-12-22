@@ -11,9 +11,9 @@ The input is the **before** and **after** text of a single edit, in English. The
 
 16 methods were benchmarked on two datasets. Each method scored 10,095 edits on one shared A100 80GB. The decision threshold is chosen on dev and applied once to test.
 
-| Method | PAN-WVC-10: AP / F1 | HelloFresh: AP / F1 | Speed (edits/s) | License |
+| Method | PAN-WVC-10: AP / F1 | HelloFresh: AP / F1 (not reliable, see below) | Speed (edits/s) | License |
 |---|---|---|---|---|
-| **AnyJev L0 + Qwen3.8-27B** | **0.859 / 0.806** | **0.724 / 0.626** | 4.2 | Apache-2.0 |
+| **AnyJev L0 + Qwen3.8-27B** | **0.859 / 0.806** | 0.724 / 0.626 | 4.2 | Apache-2.0 |
 | OpenJev-FP8 | 0.849 / 0.790 | 0.666 / 0.597 | 5.3 | CC-BY-NC-4.0 |
 | Qwen3.8-27B judge (thinking off) | 0.834 / 0.746 | 0.682 / 0.597 | 4.4 | Apache-2.0 |
 | T-Decision-1-27B | 0.807 / 0.729 | 0.638 / 0.589 | 7.9 | Apache-2.0 |
@@ -24,7 +24,9 @@ Main findings:
 - Decision models and LLMs read through answer-token logprobs far outperform off-the-shelf detectors (toxicity, NLI).
 - Letting a model reason before answering made results worse for both models tried: gpt-oss-safeguard-20b and Qwen3.8-27B with thinking on.
 - Raw probabilities are miscalibrated for this task, so the threshold must be tuned on dev data.
-- HelloFresh is much harder than PAN. On F1, the best method beats the "the edit deletes text" shortcut by only about 5 points.
+- **Correction (2026-12-22): do not draw conclusions from the HelloFresh numbers.** The dataset leaks its label through the *form* of the edit: 37.1% of its kept edits are pure additions, against 0.1% of its reverted ones.
+  - A small model that sees only edit length, number of changed regions and character-class shares, and no words, reaches AP 0.814 there. The best LLM reaches 0.724.
+  - PAN-WVC-10 does not have this problem. Reproduce with `scripts/check_shape_leak.py`; numbers are in `results/shape_leak.json`.
 
 The full report (in Vietnamese) covers confidence intervals, GPU cost, error analysis and label noise: [`reports/Benchmark zero-shot phân loại edit phá hoại.md`](reports/Benchmark%20zero-shot%20ph%C3%A2n%20lo%E1%BA%A1i%20edit%20ph%C3%A1%20ho%E1%BA%A1i.md). The full table for all 16 methods is in [`results/summary.md`](results/summary.md).
 

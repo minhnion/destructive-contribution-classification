@@ -1,0 +1,15 @@
+{
+ "hash": "11432ee29c5a8399",
+ "config": {
+  "method": "gpt-oss-safeguard-20b-direct",
+  "family": "llm-judge",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "readout": "final channel, first token, P(1)/(P(0)+P(1))",
+   "reasoning": "none"
+  },
+  "model": "gpt-oss-safeguard-20b",
+  "revision": "8a11e17b25c973a24099d4016bf2e17dd7ec1574"
+ }
+}

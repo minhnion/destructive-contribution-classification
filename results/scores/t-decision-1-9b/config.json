@@ -1,0 +1,15 @@
+{
+ "hash": "a95bd0645dd07ad8",
+ "config": {
+  "method": "t-decision-1-9b",
+  "family": "decision",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "question": "noul",
+   "adapter": "src/tdecision_adapter.py"
+  },
+  "model": "t-decision-1-9b",
+  "revision": "3b15aac70481b8715e412a9d178b5da2c1344595"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "hash": "8d3365e24bcb21b0",
+ "config": {
+  "method": "nemotron-3.5-decision-8b",
+  "family": "decision",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "question": "noul",
+   "dtype": "bfloat16"
+  },
+  "model": "nemotron-3.5-decision-8b",
+  "revision": "cb83b363e8cbef0b2345a5f656eee0c5fc820146"
+ }
+}

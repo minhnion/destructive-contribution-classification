@@ -1,0 +1,31 @@
+# Environments and tooling (rebuild with scripts/setup_infer_env.sh)
+.venv/
+.venv-infer/
+.venv-vllm034/
+.tools/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.env
+.claude/settings.local.json
+
+# Datasets (rebuild with scripts/download_raw.sh && scripts/normalize_all.sh); only the checksum manifest is kept
+data/raw/*
+!data/raw/MANIFEST.tsv
+data/processed/
+
+# Model checkpoints (rebuild with scripts/download_models.sh); only the docs and the integrity report are kept
+models/*
+!models/README.md
+!models/VERIFIED.tsv
+
+# Run logs
+logs/
+
+# Per-edit score files: large, and they quote dataset text (including third-party personal data).
+# The aggregated results (summary.*, analysis.json) and each method's config.json are committed.
+results/scores/**/*.jsonl
+results/trial/
+
+*.part

@@ -1,0 +1,13 @@
+# name	repo	revision	role	license	hf download filters
+toxic-bert	unitary/toxic-bert	4d6c22e74ba2fdd26bc4f7238f50766b045a0d94	detector	apache-2.0	--exclude *.bin --exclude *.msgpack --exclude *.h5 --exclude *.ot
+deberta-v3-large-nli	MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli	b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7	detector	mit	--exclude onnx/* --exclude *.bin
+laya	convaiinnovations/laya	ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5	decision	apache-2.0	
+openjev-helper	openjev/openjev	b4a89f5884f3482a5e894b2e7ff01db8ea033726	decision	cc-by-nc-4.0 (helper: apache-2.0)	--exclude *.safetensors --exclude assets/*
+gpt-oss-safeguard-20b	openai/gpt-oss-safeguard-20b	8a11e17b25c973a24099d4016bf2e17dd7ec1574	llm-judge	apache-2.0	
+nemotron-3.5-decision-8b	nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16	cb83b363e8cbef0b2345a5f656eee0c5fc820146	decision	openmdw-1.1	
+t-decision-1-9b	t-tech/T-Decision-1-9B	3b15aac70481b8715e412a9d178b5da2c1344595	decision	apache-2.0	--exclude assets/*
+openjev-fp8	openjev/openjev-FP8	b273c468cdc86e75207b94e809052e36ffa17d31	decision	cc-by-nc-4.0	
+t-decision-1-27b	t-tech/T-Decision-1-27B	5f0d49f7b8d666552ba710310d51ad3c72c961a4	decision	apache-2.0	--exclude assets/*
+qwen3.8-27b	Qwen/Qwen3.8-27B	37561816e66b5b9153b1b64c10968c18c1e6f4a0	llm-judge	apache-2.0	
+# dropped 2026-12-21 (too heavy for this shared GPU: needs 12 GB CPU offload, ~3x slower than 20b):
+#gpt-oss-safeguard-120b	openai/gpt-oss-safeguard-120b	3c7391182603991a904031244e7822488c67796d	llm-judge	apache-2.0	

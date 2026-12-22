@@ -1,0 +1,10 @@
+{
+ "hash": "27f62fdc19df2d86",
+ "config": {
+  "method": "has-deletion",
+  "family": "baseline",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {}
+ }
+}

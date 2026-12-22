@@ -1,0 +1,19 @@
+{
+ "hash": "7c8b3b9494c91d09",
+ "config": {
+  "method": "qwen3.8-27b-judge",
+  "family": "llm-judge",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "thinking": false,
+   "orders": [
+    "Yes/No",
+    "No/Yes"
+   ],
+   "combine": "mean prob"
+  },
+  "model": "qwen3.8-27b",
+  "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+ }
+}

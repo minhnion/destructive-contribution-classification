@@ -1,0 +1,16 @@
+{
+ "hash": "712c43023930e790",
+ "config": {
+  "method": "deberta-nli-zeroshot",
+  "family": "detector",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "hypothesis": "This edit damages the article: it is vandalism, spam, false information or removal of valid content.",
+   "premise": "removed/added words",
+   "max_length": 512
+  },
+  "model": "deberta-v3-large-nli",
+  "revision": "b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7"
+ }
+}

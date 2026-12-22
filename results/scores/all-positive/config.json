@@ -1,0 +1,10 @@
+{
+ "hash": "c6b133efb8aad4dc",
+ "config": {
+  "method": "all-positive",
+  "family": "baseline",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {}
+ }
+}

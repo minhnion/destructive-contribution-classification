@@ -1,0 +1,16 @@
+{
+ "hash": "265be5f3a37b587d",
+ "config": {
+  "method": "deberta-nli-contradiction",
+  "family": "detector",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "premise": "before",
+   "hypothesis": "after",
+   "max_chars": 1500
+  },
+  "model": "deberta-v3-large-nli",
+  "revision": "b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7"
+ }
+}

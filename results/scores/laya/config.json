@@ -1,0 +1,15 @@
+{
+ "hash": "6cc189b1e54d8470",
+ "config": {
+  "method": "laya",
+  "family": "decision",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "question": "noul",
+   "batch_size": 32
+  },
+  "model": "laya",
+  "revision": "ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5"
+ }
+}

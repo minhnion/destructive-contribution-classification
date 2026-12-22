@@ -1,0 +1,20 @@
+{
+ "hash": "bd8bad943136eacb",
+ "config": {
+  "method": "qwen3.8-27b-think",
+  "family": "llm-judge",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "thinking": true,
+   "reasoning_effort": "low",
+   "budget": 1024,
+   "temperature": 0.6,
+   "top_p": 0.95,
+   "top_k": 20,
+   "seed": "crc32(id)"
+  },
+  "model": "qwen3.8-27b",
+  "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+ }
+}

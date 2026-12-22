@@ -1,0 +1,20 @@
+{
+ "hash": "8217e7e8f0cd307e",
+ "config": {
+  "method": "openjev-fp8",
+  "family": "decision",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "question": "noul",
+   "READOUT_T": 0.85,
+   "READOUT_NOUL_T": 1.829074,
+   "READOUT_NOUL_BIAS": 0,
+   "READOUT_TARGETED": 1,
+   "READOUT_INSTR_STYLE": "pyrepr",
+   "SHIM_STAGGER": 1
+  },
+  "model": "openjev-fp8",
+  "revision": "b273c468cdc86e75207b94e809052e36ffa17d31"
+ }
+}

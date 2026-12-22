@@ -1,0 +1,16 @@
+{
+ "hash": "fdd93a8e1f18a09d",
+ "config": {
+  "method": "toxic-bert",
+  "family": "detector",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "input": "added words",
+   "aggregate": "max over labels",
+   "max_length": 512
+  },
+  "model": "toxic-bert",
+  "revision": "4d6c22e74ba2fdd26bc4f7238f50766b045a0d94"
+ }
+}

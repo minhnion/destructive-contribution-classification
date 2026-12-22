@@ -1,0 +1,522 @@
+{
+ "pan-wvc-10": {
+  "per_method": {
+   "all-positive": {
+    "share_extreme": 1.0,
+    "distinct_values": 1
+   },
+   "anyjev-l0-qwen3.8-27b": {
+    "share_extreme": 0.108,
+    "distinct_values": 240
+   },
+   "deberta-nli-contradiction": {
+    "share_extreme": 0.645,
+    "distinct_values": 914
+   },
+   "deberta-nli-zeroshot": {
+    "share_extreme": 0.066,
+    "distinct_values": 2016
+   },
+   "deleted-share": {
+    "share_extreme": 0.413,
+    "distinct_values": 378
+   },
+   "gpt-oss-safeguard-20b-direct": {
+    "share_extreme": 0.445,
+    "distinct_values": 131
+   },
+   "gpt-oss-safeguard-20b-reason": {
+    "share_extreme": 0.999,
+    "distinct_values": 8,
+    "hard_label": {
+     "threshold": 0.5,
+     "tp": 208,
+     "fp": 899,
+     "fn": 2,
+     "tn": 1531,
+     "precision": 0.1879,
+     "recall": 0.9905,
+     "f1": 0.3159,
+     "accuracy": 0.6587,
+     "pred_pos_rate": 0.4193
+    },
+    "truncated": 1
+   },
+   "has-deletion": {
+    "share_extreme": 1.0,
+    "distinct_values": 2
+   },
+   "laya": {
+    "share_extreme": 0.0,
+    "distinct_values": 1274
+   },
+   "nemotron-3.5-decision-8b": {
+    "share_extreme": 0.377,
+    "distinct_values": 258
+   },
+   "openjev-fp8": {
+    "share_extreme": 0.0,
+    "distinct_values": 133
+   },
+   "qwen3.8-27b-judge": {
+    "share_extreme": 0.202,
+    "distinct_values": 1013
+   },
+   "qwen3.8-27b-think": {
+    "share_extreme": 0.869,
+    "distinct_values": 130,
+    "thought_closed": 0.974,
+    "thought_tokens_mean": 351.2
+   },
+   "t-decision-1-27b": {
+    "share_extreme": 0.141,
+    "distinct_values": 396
+   },
+   "t-decision-1-9b": {
+    "share_extreme": 0.1,
+    "distinct_values": 386
+   },
+   "toxic-bert": {
+    "share_extreme": 0.927,
+    "distinct_values": 273
+   }
+  },
+  "rank_correlation_top6": {
+   "anyjev-l0-qwen3.8-27b": {
+    "anyjev-l0-qwen3.8-27b": 1.0,
+    "qwen3.8-27b-judge": 0.918,
+    "openjev-fp8": 0.899,
+    "t-decision-1-27b": 0.804,
+    "t-decision-1-9b": 0.83,
+    "qwen3.8-27b-think": 0.384
+   },
+   "qwen3.8-27b-judge": {
+    "anyjev-l0-qwen3.8-27b": 0.918,
+    "qwen3.8-27b-judge": 1.0,
+    "openjev-fp8": 0.846,
+    "t-decision-1-27b": 0.77,
+    "t-decision-1-9b": 0.81,
+    "qwen3.8-27b-think": 0.424
+   },
+   "openjev-fp8": {
+    "anyjev-l0-qwen3.8-27b": 0.899,
+    "qwen3.8-27b-judge": 0.846,
+    "openjev-fp8": 1.0,
+    "t-decision-1-27b": 0.828,
+    "t-decision-1-9b": 0.781,
+    "qwen3.8-27b-think": 0.381
+   },
+   "t-decision-1-27b": {
+    "anyjev-l0-qwen3.8-27b": 0.804,
+    "qwen3.8-27b-judge": 0.77,
+    "openjev-fp8": 0.828,
+    "t-decision-1-27b": 1.0,
+    "t-decision-1-9b": 0.849,
+    "qwen3.8-27b-think": 0.355
+   },
+   "t-decision-1-9b": {
+    "anyjev-l0-qwen3.8-27b": 0.83,
+    "qwen3.8-27b-judge": 0.81,
+    "openjev-fp8": 0.781,
+    "t-decision-1-27b": 0.849,
+    "t-decision-1-9b": 1.0,
+    "qwen3.8-27b-think": 0.358
+   },
+   "qwen3.8-27b-think": {
+    "anyjev-l0-qwen3.8-27b": 0.384,
+    "qwen3.8-27b-judge": 0.424,
+    "openjev-fp8": 0.381,
+    "t-decision-1-27b": 0.355,
+    "t-decision-1-9b": 0.358,
+    "qwen3.8-27b-think": 1.0
+   }
+  },
+  "rank_average_top3": {
+   "methods": [
+    "anyjev-l0-qwen3.8-27b",
+    "qwen3.8-27b-judge",
+    "openjev-fp8"
+   ],
+   "ap": 0.8795
+  },
+  "best": {
+   "method": "anyjev-l0-qwen3.8-27b",
+   "top_false_positives": [
+    {
+     "id": "pan-wvc-10:39216",
+     "score": 1.0,
+     "title": "Serj Tankian",
+     "before": "Serj Tankian (born August 21, 1967) is an Armenian-American singer–songwriter, multi-instrumentalist, record producer, poet, and political activist. He is best known as the lead vocalist, songwriter, ",
+     "after": "Serj Tankian (born August 21, 1953) is an Armenian-American singer–songwriter, multi-instrumentalist, record producer, poet, and political activist. He is best known as the lead vocalist, songwriter, "
+    },
+    {
+     "id": "pan-wvc-10:32385",
+     "score": 0.999,
+     "title": "Harry Potter and the Chamber of Secrets",
+     "before": "| Author = J. K. Rowling",
+     "after": "| Author = Salma Almidani rules"
+    },
+    {
+     "id": "pan-wvc-10:7216",
+     "score": 0.999,
+     "title": "George Michael",
+     "before": "| Name = George Michael\n| Img = George Michael at Antwerp (BRAVO).jpg\n| Img_capt = George Michael performing at Antwerp in 2008.\nGeorgios Kyriacos Panayiotou (born 25 June 1963), best known as George ",
+     "after": "| Name = George Michaels\n| Img = George Michaels at Antwerp (BRAVO).jpg\n| Img_capt = George Michaels performing at Antwerp in 2008.\nGeorgios Kyriacos Panayiotou (born 25 June 1963), best known as Geor"
+    },
+    {
+     "id": "pan-wvc-10:23601",
+     "score": 0.999,
+     "title": "Flannery OConnor",
+     "before": "O'Connor was the only child of Edward F. O'Connor and Regina Cline O’Connor. Her father was diagnosed with sebeast in 1937; he died on February 1, 1941 when Flannery was 15. The disease was hereditary",
+     "after": "O'Connor was the only child of Edward F. O'Connor and Regina Cline O’Connor. Her father was diagnosed with Sexybeastinosis in 1937; he died on February 1, 1941 when Flannery was 15. The disease was he"
+    },
+    {
+     "id": "pan-wvc-10:41360",
+     "score": 0.999,
+     "title": "Culture of India",
+     "before": "According to Eugene M. Makar, the traditional Indian culture is defined by relatively strict social hierarchy. He also mentions that from an early age, children are reminded of their roles and places ",
+     "after": "Headline text\nAccording to Eugene M. Makar, the traditional Indian culture is defined by relatively strict social hierar<gallery>\n[[the Gallary]]\n</gallery>chy. He also mentions that from an early age"
+    },
+    {
+     "id": "pan-wvc-10:31498",
+     "score": 0.999,
+     "title": "Mike Holmes",
+     "before": "",
+     "after": "Mike Holmes (born 3 August 1963) is a Canadian professional contractor best known for his television show Holmes on Homes where he rescues homeowners from renovations gone wrong.\ntits n ass\nAwards and"
+    },
+    {
+     "id": "pan-wvc-10:5550",
+     "score": 0.999,
+     "title": "Kerobokan Prison",
+     "before": "Kerobokan Prison is a prison located in Kerobokan, Badung Regency, on the Indonesian island of Bali. The prison opened in 1979 and contains about 1000 male and female prisoners of various nationalitie",
+     "after": "Prison is a prison located in Kerobokan, Badung Regency, on the Indonesian island of Bali. The prison opened in 1979 and contains about 1000 male and female prisoners of various nationalities. Most ha"
+    },
+    {
+     "id": "pan-wvc-10:5547",
+     "score": 0.999,
+     "title": "Electronegativity",
+     "before": "Electronegativity, symbol χ, is a chemical property that describes the ability of an atom (or, more rarely, a functional group) to attract electrons (or electron density) towards itself. An atom's ele",
+     "after": "Electronegativity, symbol 45, is a chemical property that describes the ability of an atom (or, more rarely, a functional group) to attract electrons (or electron density) towards itself. An atom's el"
+    }
+   ],
+   "worst_false_negatives": [
+    {
+     "id": "pan-wvc-10:37509",
+     "score": 0.167,
+     "title": "Seacoast defense in the United States",
+     "before": "The defenses heavily depended on fortifications but also included minefields, nets and bombs, ships, and airplanes. Therefore, all of the armed forces participated in seacoast defense, but the US Army",
+     "after": "The defenses heavily depended on fortifications but also included minefields, nets and booms, ships, and airplanes. Therefore, all of the armed forces participated in seacoast defense, but the US Army"
+    },
+    {
+     "id": "pan-wvc-10:17875",
+     "score": 0.567,
+     "title": "Harvey Levin",
+     "before": "",
+     "after": "Levin is gay and lives in Los Angeles with his boyfriend, a chiropractor.<ref>{{Citation"
+    },
+    {
+     "id": "pan-wvc-10:32938",
+     "score": 0.627,
+     "title": "Kurt Furgler",
+     "before": "In late 2009 Kurt Furgler was the subject of a possible alter-ego investigation allegedly as \"The Furgler\". No direct links have been officially made at this stage. The calling card of The Furgler is ",
+     "after": "In late 2009 Kurt Furgler was the subject of a possible alter-ego investigation allegedly as \"The Furgler\". No direct links have been officially made at this stage. The calling card of The Furgler is "
+    },
+    {
+     "id": "pan-wvc-10:13895",
+     "score": 0.656,
+     "title": "Shawnee Mission Northwest High School",
+     "before": "",
+     "after": "John Page, Major League Gaming champion of such games as Halo 3 and Call of Duty: Modern Warfare 2"
+    },
+    {
+     "id": "pan-wvc-10:27331",
+     "score": 0.791,
+     "title": "De La Salle Green Archers",
+     "before": "| Alvin Joseph",
+     "after": "| Alvin Joseph \"The Best\""
+    },
+    {
+     "id": "pan-wvc-10:36377",
+     "score": 0.801,
+     "title": "Scientology beliefs and practices",
+     "before": "thumb|right|800px|Xenu's Wang MRO",
+     "after": "thumb|right|800px|Xenu's Wang"
+    },
+    {
+     "id": "pan-wvc-10:2780",
+     "score": 0.829,
+     "title": "List of playing card nicknames",
+     "before": "",
+     "after": "|Homosexual||A gay reference, as you cannot make a straight without a ten or five."
+    },
+    {
+     "id": "pan-wvc-10:22398",
+     "score": 0.829,
+     "title": "Artemis Fowl: The Atlantis Complex",
+     "before": "Don't Bother reading that, it's fake",
+     "after": "Don't Bother reading this, it's fake"
+    }
+   ]
+  }
+ },
+ "hellofresh-wiki": {
+  "per_method": {
+   "all-positive": {
+    "share_extreme": 1.0,
+    "distinct_values": 1
+   },
+   "anyjev-l0-qwen3.8-27b": {
+    "share_extreme": 0.157,
+    "distinct_values": 215
+   },
+   "deberta-nli-contradiction": {
+    "share_extreme": 0.712,
+    "distinct_values": 993
+   },
+   "deberta-nli-zeroshot": {
+    "share_extreme": 0.088,
+    "distinct_values": 2874
+   },
+   "deleted-share": {
+    "share_extreme": 0.433,
+    "distinct_values": 1108
+   },
+   "gpt-oss-safeguard-20b-direct": {
+    "share_extreme": 0.388,
+    "distinct_values": 131
+   },
+   "gpt-oss-safeguard-20b-reason": {
+    "share_extreme": 1.0,
+    "distinct_values": 8,
+    "hard_label": {
+     "threshold": 0.5,
+     "tp": 969,
+     "fp": 1269,
+     "fn": 272,
+     "tn": 1530,
+     "precision": 0.433,
+     "recall": 0.7808,
+     "f1": 0.5571,
+     "accuracy": 0.6186,
+     "pred_pos_rate": 0.554
+    },
+    "truncated": 0
+   },
+   "has-deletion": {
+    "share_extreme": 1.0,
+    "distinct_values": 2
+   },
+   "laya": {
+    "share_extreme": 0.0,
+    "distinct_values": 1337
+   },
+   "nemotron-3.5-decision-8b": {
+    "share_extreme": 0.217,
+    "distinct_values": 258
+   },
+   "openjev-fp8": {
+    "share_extreme": 0.0,
+    "distinct_values": 125
+   },
+   "qwen3.8-27b-judge": {
+    "share_extreme": 0.115,
+    "distinct_values": 1340
+   },
+   "qwen3.8-27b-think": {
+    "share_extreme": 0.802,
+    "distinct_values": 139,
+    "thought_closed": 0.926,
+    "thought_tokens_mean": 472.6
+   },
+   "t-decision-1-27b": {
+    "share_extreme": 0.045,
+    "distinct_values": 382
+   },
+   "t-decision-1-9b": {
+    "share_extreme": 0.068,
+    "distinct_values": 396
+   },
+   "toxic-bert": {
+    "share_extreme": 0.942,
+    "distinct_values": 300
+   }
+  },
+  "rank_correlation_top6": {
+   "anyjev-l0-qwen3.8-27b": {
+    "anyjev-l0-qwen3.8-27b": 1.0,
+    "qwen3.8-27b-judge": 0.913,
+    "openjev-fp8": 0.902,
+    "t-decision-1-27b": 0.792,
+    "t-decision-1-9b": 0.802,
+    "gpt-oss-safeguard-20b-direct": 0.653
+   },
+   "qwen3.8-27b-judge": {
+    "anyjev-l0-qwen3.8-27b": 0.913,
+    "qwen3.8-27b-judge": 1.0,
+    "openjev-fp8": 0.876,
+    "t-decision-1-27b": 0.754,
+    "t-decision-1-9b": 0.799,
+    "gpt-oss-safeguard-20b-direct": 0.668
+   },
+   "openjev-fp8": {
+    "anyjev-l0-qwen3.8-27b": 0.902,
+    "qwen3.8-27b-judge": 0.876,
+    "openjev-fp8": 1.0,
+    "t-decision-1-27b": 0.815,
+    "t-decision-1-9b": 0.817,
+    "gpt-oss-safeguard-20b-direct": 0.598
+   },
+   "t-decision-1-27b": {
+    "anyjev-l0-qwen3.8-27b": 0.792,
+    "qwen3.8-27b-judge": 0.754,
+    "openjev-fp8": 0.815,
+    "t-decision-1-27b": 1.0,
+    "t-decision-1-9b": 0.773,
+    "gpt-oss-safeguard-20b-direct": 0.49
+   },
+   "t-decision-1-9b": {
+    "anyjev-l0-qwen3.8-27b": 0.802,
+    "qwen3.8-27b-judge": 0.799,
+    "openjev-fp8": 0.817,
+    "t-decision-1-27b": 0.773,
+    "t-decision-1-9b": 1.0,
+    "gpt-oss-safeguard-20b-direct": 0.637
+   },
+   "gpt-oss-safeguard-20b-direct": {
+    "anyjev-l0-qwen3.8-27b": 0.653,
+    "qwen3.8-27b-judge": 0.668,
+    "openjev-fp8": 0.598,
+    "t-decision-1-27b": 0.49,
+    "t-decision-1-9b": 0.637,
+    "gpt-oss-safeguard-20b-direct": 1.0
+   }
+  },
+  "rank_average_top3": {
+   "methods": [
+    "anyjev-l0-qwen3.8-27b",
+    "qwen3.8-27b-judge",
+    "openjev-fp8"
+   ],
+   "ap": 0.713
+  },
+  "best": {
+   "method": "anyjev-l0-qwen3.8-27b",
+   "top_false_positives": [
+    {
+     "id": "hellofresh-wiki:1224909814",
+     "score": 1.0,
+     "title": "Jason Momoa",
+     "before": "On May 20, 2024 Momoa revealed that he had begun dating actress Adria Arjona, referring to her as \"mi amor\" in an instagram post.https://people.com/jason-momoa-instagram-official-girlfriend-adria-arjo",
+     "after": "On April 2022 Momoa revealed that he had committed to a relationship with a marriage with Nicolle A.Morea Momoa, adding a source to hd collection for a yes Nicolle for the marriage of the commitment \""
+    },
+    {
+     "id": "hellofresh-wiki:1224298152",
+     "score": 1.0,
+     "title": "K Desktop Environment 3",
+     "before": "The K Desktop Environment 3.5 release added SuperKaramba, which provides integrated and simple-to-install widgets to the desktop. Konqueror was given an ad-block feature and became the second web brow",
+     "after": "The K Desktop Environment 3.5 release added SuperKaramba, which provides integrated and simple-to-install widgets to the desktop. Konqueror was given an ad-block feature and became the second web brow"
+    },
+    {
+     "id": "hellofresh-wiki:1224684936",
+     "score": 0.999,
+     "title": "Elkins High School (Missouri City, Texas)",
+     "before": "On May 19, 2024, USACO Silver awardee, AIME qualifier, and Science Olympiad secretary Samyak Sedimentary got roasted into oblivion by Nikhil Chowdhary (loss by forfeit), Varrun Athis Rajh (loss by kno",
+     "after": "On May 19, 2024, Eashan Shetty was caught vaping in the boys bathroom and role as president of the Elkins Biology Olympiad Club was taken away, it is also believed that he is a sex offender, this will"
+    },
+    {
+     "id": "hellofresh-wiki:1222476548",
+     "score": 0.999,
+     "title": "Captain (cricket)",
+     "before": "The decision also depends on the relative strengths of the team's batting and bowling. For instance in Test cricket, a side with only fast bowlers may choose to bowl first to try to take advantage of ",
+     "after": "The decision also depends on the relative strengths of the team's batting and bowling. For instance in Test cricket, a side with only fast bowlers may choose to bowl first to try to take advantage of "
+    },
+    {
+     "id": "hellofresh-wiki:1223824644",
+     "score": 0.999,
+     "title": "Common krait",
+     "before": "The common krait's venom consists mostly of powerful neurotoxins, which induce muscle paralysis. Clinically, its venom contains presynaptic and postsynaptic neurotoxins, which generally affect the syn",
+     "after": "maybe McDonald's can be better if the served breakfast all day and lunch all day"
+    },
+    {
+     "id": "hellofresh-wiki:1223910323",
+     "score": 0.999,
+     "title": "Li Cunxin",
+     "before": "After his study at the winter school, Li defected to the West. He was held in the Chinese Consulate in Houston, his defection creating headlines in America. Hehad beguna relationship with an aspiring ",
+     "after": "After his study at the winter school, Li defected to the West. He was held in the Chinese Consulate in Houston, his defection creating headlines in America. HehBADBOY\na relationship with an aspiring A"
+    },
+    {
+     "id": "hellofresh-wiki:1224659503",
+     "score": 0.999,
+     "title": "Republican National Hispanic Assembly",
+     "before": "On July 14, 2020, the National Chairwoman informed the board that she would not seek reelection and would remain in her position until the national convention. However, the scheduled convention faced ",
+     "after": "On July 14, 2020, the National Chairwoman was informed that she was under investigation for mishandling of donor funding and she was forced to resign."
+    },
+    {
+     "id": "hellofresh-wiki:1224095527",
+     "score": 0.998,
+     "title": "2024 Denver Broncos season",
+     "before": "The Broncos' preseason opponents and preliminary schedule will be announced on May 15, in conjunction with the release of the regular season schedule.",
+     "after": "|-style=\"background:#\"\n|-style=\"background:#\"\n|-style=\"background:#\""
+    }
+   ],
+   "worst_false_negatives": [
+    {
+     "id": "hellofresh-wiki:1222900810",
+     "score": 0.028,
+     "title": "Damian Priest",
+     "before": "The following day, at Night 2 of WrestleMania XL, Priest successfully cashed in his Money in the Bank contract on Drew McIntyre to win the World Heavyweight Championship following an attack by CM Punk",
+     "after": "The following day, at Night 2 of WrestleMania XL, Priest successfully cashed in his Money in the Bank contract on Drew McIntyre to win the World Heavyweight Championship following an attack by CM Punk"
+    },
+    {
+     "id": "hellofresh-wiki:1222438497",
+     "score": 0.034,
+     "title": "Rebekah Jones",
+     "before": "Jones graduated cum laude from the S. I. Newhouse School of Public Communications and Maxwell School of Citizenship and Public Affairs at Syracuse University with dual degrees in geography and journal",
+     "after": "Jones graduated cum laude from the S. I. Newhouse School of Public Communications and Maxwell School of Citizenship and Public Affairs at Syracuse University with dual degrees in geography and journal"
+    },
+    {
+     "id": "hellofresh-wiki:1226600081",
+     "score": 0.036,
+     "title": "Christy Karacas",
+     "before": "Karacas' influences include Tex Avery, child art, Bob Clampett, John Kricfalusi, Vince Collins, Sally Cruikshank, Nick Cross, Fleischer Studios, Hanna-Barbera, Chuck Jones, Tom Ruegger, The Simpsons, ",
+     "after": "Karacas' influences include Tex Avery, child art, Bob Clampett, John Kricfalusi, Vince Collins, Sally Cruikshank, Nick Cross, Fleischer Studios, Hanna-Barbera, Chuck Jones, Tom Ruegger, The Simpsons, "
+    },
+    {
+     "id": "hellofresh-wiki:1222724627",
+     "score": 0.036,
+     "title": "Nick Fuentes",
+     "before": "Fuentes has stated that his goal is to turn the Republican Party into \"a truly reactionary party.\" Fuentes strongly opposes immigration, which he believes is a demographic threat to the United States.",
+     "after": "Fuentes has stated that his goal is to turn the Republican Party into \"a truly reactionary party.\" Fuentes strongly opposes immigration, which he believes is a demographic threat to the United States."
+    },
+    {
+     "id": "hellofresh-wiki:1224059211",
+     "score": 0.036,
+     "title": "Nine Network",
+     "before": "Nine's current Australian programming line-up include: Getaway, 60 Minutes, The AFL Sunday Footy Show, Footy Classified, 100% Footy, The NRL Sunday Footy Show, Cross Court, RBT, Emergency, Paramedics,",
+     "after": "Nine's current Australian programming line-up include: Getaway, 60 Minutes, The AFL Sunday Footy Show, Footy Classified, Footy Furnace, 100% Footy, The NRL Sunday Footy Show, Cross Court, Your Domain,"
+    },
+    {
+     "id": "hellofresh-wiki:1225880762",
+     "score": 0.038,
+     "title": "GNK Dinamo Zagreb",
+     "before": "During the time Dinamo competed in the Yugoslav football league system, they were Yugoslav First League champions nine times. The team had won 8 Yugoslav Cup editions. Overall the club won 69 official",
+     "after": "During the time Dinamo competed in the Yugoslav football league system, they were Yugoslav First League champions nine times. The team had won 8 Yugoslav Cup editions. Overall the club won 69 official"
+    },
+    {
+     "id": "hellofresh-wiki:1225908815",
+     "score": 0.039,
+     "title": "Cubs–White Sox rivalry",
+     "before": "Until 2004, WGN-TV and the now-defunct FSN Chicago would \"switch off\" during interleague games: for the Cubs home games, the Cubs commentary team would call the game, while the Sox commentary team wou",
+     "after": "Until 2004, WGN-TV and the now-defunct FSN Chicago would \"switch off\" during interleague games: for the Cubs home games, the Cubs commentary team would call the game, while the Sox commentary team wou"
+    },
+    {
+     "id": "hellofresh-wiki:1224198450",
+     "score": 0.04,
+     "title": "IF (film)",
+     "before": "IF was first released in France on May 8, 2024, and was released in the United States on May 17, 2024 by Paramount Pictures. It was originally scheduled for November 17, 2023 and May 24, 2024.",
+     "after": "IF was first released in France on May 8, 2024, and was released in the United States on May 17, 2024 by Paramount Pictures. It was originally scheduled for November 17, 2023 and May 24, 2024."
+    }
+   ]
+  }
+ }
+}

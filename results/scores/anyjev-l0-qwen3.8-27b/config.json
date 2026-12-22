@@ -1,0 +1,16 @@
+{
+ "hash": "6ff8a5f9a40300ba",
+ "config": {
+  "method": "anyjev-l0-qwen3.8-27b",
+  "family": "decision",
+  "render": "r1",
+  "prompt": "p1",
+  "params": {
+   "level": "L0",
+   "prior": "content_free",
+   "anyjev": "0.3.0"
+  },
+  "model": "qwen3.8-27b",
+  "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+ }
+}
